@@ -1,7 +1,7 @@
+import os
+import joblib
 
 from flask import Flask, render_template, request
-import joblib
-import os
 
 from preprocessing import clean_email
 from risk_assessment import assess_risk
@@ -9,12 +9,20 @@ from risk_assessment import assess_risk
 
 app = Flask(__name__)
 
-MODEL_PATH = "model/phishing_model.pkl"
+# Project directory
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Model path
+MODEL_PATH = os.path.join(
+    BASE_DIR,
+    "model",
+    "phishing_model.pkl"
+)
 
 # Load trained model
 if not os.path.exists(MODEL_PATH):
     raise FileNotFoundError(
-        "Model not found. Run python train_model.py first."
+        "Model not found. Run train_model.py first."
     )
 
 model = joblib.load(MODEL_PATH)
@@ -26,6 +34,7 @@ def home():
 
     if request.method == "POST":
 
+        # Get email input
         email = (
             request.form.get("email")
             or request.form.get("email_content")
@@ -34,30 +43,54 @@ def home():
         ).strip()
 
         if not email:
+
             return render_template(
                 "index.html",
                 error="Please enter email content."
             )
 
-        # Step 1: Preprocessing
+        # MODULE 1: PREPROCESSING
         cleaned_email = clean_email(email)
 
-        # Step 2: Machine Learning Prediction
+        # MODULE 2: MACHINE LEARNING
         prediction = model.predict([cleaned_email])[0]
 
-        # Step 3: Risk Assessment
+        # MODULE 3: RISK ASSESSMENT
         risk = assess_risk(email)
 
-        # Step 4: Display Results
+        risk_score = risk["risk_score"]
+        risk_level = risk["risk_level"]
+        reasons = risk["reasons"]
+
+        # MODULE 4: FINAL SECURITY STATUS
+        if prediction == "Phishing" or risk_level == "HIGH RISK":
+
+            final_status = "WARNING: Potential Phishing Email"
+
+        else:
+
+            final_status = "Email appears Legitimate"
+
+        # Display all modules
         return render_template(
             "index.html",
-            prediction=prediction,
-            result=prediction,
-            risk_score=risk["risk_score"],
-            risk_level=risk["risk_level"],
-            reasons=risk["reasons"],
-            email_content=email,
+
+            email=email,
             cleaned_email=cleaned_email,
+
+            result=prediction,
+            prediction=prediction,
+
+            score=risk_score,
+            level=risk_level,
+
+            risk_score=risk_score,
+            risk_level=risk_level,
+
+            reasons=reasons,
+
+            final_status=final_status,
+
             analyzed=True
         )
 
@@ -65,4 +98,5 @@ def home():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+
+    app.run(debug=False)
