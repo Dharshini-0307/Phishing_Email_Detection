@@ -30,20 +30,20 @@ def home():
                 error="Please enter email content."
             )
 
-        # MODULE 1: PREPROCESSING
+        # MODULE 1
         cleaned_email = clean_email(email)
 
-        # MODULE 2: MACHINE LEARNING
+        # MODULE 2
         prediction = model.predict([cleaned_email])[0]
 
-        # MODULE 3: RISK ASSESSMENT
+        # MODULE 3
         risk = assess_risk(email)
 
         score = risk["risk_score"]
         level = risk["risk_level"]
         reasons = risk["reasons"]
 
-        # MODULE 4: FINAL SECURITY STATUS
+        # MODULE 4
         if prediction == "Phishing":
             final_status = "WARNING: Potential Phishing Email"
 
@@ -64,8 +64,7 @@ def home():
             score=score,
             level=level,
             reasons=reasons,
-            final_status=final_status,
-            analyzed=True
+            final_status=final_status
         )
 
     return render_template("index.html")
