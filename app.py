@@ -36,39 +36,39 @@ def home():
         # MODULE 2
         prediction = model.predict([cleaned_email])[0]
 
-        # MODULE 3
-        risk = assess_risk(email)
-
-        score = risk["risk_score"]
-        level = risk["risk_level"]
-        reasons = risk["reasons"]
-
-        # MODULE 4
-        if prediction == "Phishing":
-            final_status = "WARNING: Potential Phishing Email"
-
-        elif level == "HIGH RISK":
-            final_status = "WARNING: High Risk Email"
-
-        elif level == "MEDIUM RISK":
-            final_status = "CAUTION: Suspicious Email"
-
-        else:
-            final_status = "Email Appears Legitimate"
-
-        return render_template(
-            "index.html",
-            email=email,
-            cleaned_email=cleaned_email,
-            result=prediction,
-            score=score,
-            level=level,
-            reasons=reasons,
-            final_status=final_status
-        )
 
     return render_template("index.html")
 
 
 if __name__ == "__main__":
     app.run(debug=False)
+    
+score = risk["risk_score"]
+level = risk["risk_level"]
+reasons = risk["reasons"]
+
+if prediction == "Phishing":
+    final_status = "WARNING: Potential Phishing Email"
+
+elif level == "HIGH RISK":
+    final_status = "WARNING: High Risk Email"
+
+elif level == "MEDIUM RISK":
+    final_status = "CAUTION: Suspicious Email"
+
+else:
+    final_status = "Email Appears Legitimate"
+
+
+# Display all module results
+
+return render_template(
+    "index.html",
+    email=email,
+    cleaned_email=cleaned_email,
+    result=prediction,
+    score=score,
+    level=level,
+    reasons=reasons,
+    final_status=final_status
+)
