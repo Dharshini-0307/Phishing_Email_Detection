@@ -9,41 +9,25 @@ from risk_assessment import assess_risk
 
 app = Flask(__name__)
 
-# Project directory
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# Model path
 MODEL_PATH = os.path.join(
     BASE_DIR,
     "model",
     "phishing_model.pkl"
 )
 
-# Load trained model
-if not os.path.exists(MODEL_PATH):
-    raise FileNotFoundError(
-        "Model not found. Run train_model.py first."
-    )
-
 model = joblib.load(MODEL_PATH)
 
 
 @app.route("/", methods=["GET", "POST"])
-@app.route("/analyze", methods=["POST"])
 def home():
 
     if request.method == "POST":
 
-        # Get email input
-        email = (
-            request.form.get("email")
-            or request.form.get("email_content")
-            or request.form.get("message")
-            or ""
-        ).strip()
+        email = request.form.get("email", "").strip()
 
         if not email:
-
             return render_template(
                 "index.html",
                 error="Please enter email content."
@@ -63,15 +47,18 @@ def home():
         reasons = risk["reasons"]
 
         # MODULE 4: FINAL SECURITY STATUS
-        if prediction == "Phishing" or risk_level == "HIGH RISK":
-
+        if prediction == "Phishing":
             final_status = "WARNING: Potential Phishing Email"
 
+        elif risk_level == "HIGH RISK":
+            final_status = "WARNING: High Risk Email"
+
+        elif risk_level == "MEDIUM RISK":
+            final_status = "CAUTION: Suspicious Email"
+
         else:
+            final_status = "Email Appears Legitimate"
 
-            final_status = "Email appears Legitimate"
-
-        # Display all modules
         return render_template(
             "index.html",
 
@@ -79,18 +66,13 @@ def home():
             cleaned_email=cleaned_email,
 
             result=prediction,
-            prediction=prediction,
 
             score=risk_score,
             level=risk_level,
 
-            risk_score=risk_score,
-            risk_level=risk_level,
-
-            reasons=reasons,
-
             final_status=final_status,
 
+            reasons=reasons,
             analyzed=True
         )
 
@@ -98,5 +80,4 @@ def home():
 
 
 if __name__ == "__main__":
-
     app.run(debug=False)
