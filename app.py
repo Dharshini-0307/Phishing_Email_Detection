@@ -1,25 +1,20 @@
 
+
 import os
 import joblib
 
 from flask import Flask, render_template, request
-
 from preprocessing import clean_email
 from risk_assessment import assess_risk
 
 app = Flask(__name__)
 
-# Project directory
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# Model path
 MODEL_PATH = os.path.join(
-    BASE_DIR,
-    "model",
-    "phishing_model.pkl"
+    BASE_DIR, "model", "phishing_model.pkl"
 )
 
-# Load ML model
 model = joblib.load(MODEL_PATH)
 
 
@@ -28,7 +23,6 @@ def home():
 
     if request.method == "POST":
 
-        # Get email
         email = request.form.get("email", "").strip()
 
         if not email:
@@ -37,58 +31,49 @@ def home():
                 error="Please enter email content."
             )
 
-        # MODULE 1: PREPROCESSING
+        # MODULE 1
         cleaned_email = clean_email(email)
 
-        # MODULE 2: MACHINE LEARNING
+        # MODULE 2
         prediction = model.predict([cleaned_email])[0]
 
-        # MODULE 3: RISK ASSESSMENT
+        # MODULE 3
         risk = assess_risk(email)
 
         score = risk["risk_score"]
         level = risk["risk_level"]
         reasons = risk["reasons"]
 
-        # MODULE 4: FINAL SECURITY STATUS
+        # MODULE 4
         if prediction == "Phishing":
-
             final_status = "WARNING: Potential Phishing Email"
 
         elif level == "HIGH RISK":
-
             final_status = "WARNING: High Risk Email"
 
         elif level == "MEDIUM RISK":
-
             final_status = "CAUTION: Suspicious Email"
 
         else:
-
             final_status = "Email Appears Legitimate"
 
-        # DISPLAY ALL RESULTS
+        # DISPLAY RESULTS
         return render_template(
             "index.html",
-
             email=email,
             cleaned_email=cleaned_email,
-
             result=prediction,
-            prediction=prediction,
-
             score=score,
             level=level,
             reasons=reasons,
-
-            final_status=final_status,
-
-            analyzed=True
+            final_status=final_status
         )
 
     return render_template("index.html")
 
 
+if __name__ == "__main__":
+    app.run(debug=False)
 if __name__ == "__main__":
     app.run(debug=False)
 ```
