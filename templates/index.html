@@ -1,217 +1,29 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Phishing Email Detection System</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+<script>
+async function analyzeEmail() {
+    const email = document.getElementById("emailInput").value;
 
-        body {
-            margin: 0;
-            padding: 30px 15px;
-            font-family: Arial, sans-serif;
-            background: #0b1120;
-            color: #e5e7eb;
-        }
+    const response = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email })
+    });
 
-        .container {
-            max-width: 900px;
-            margin: auto;
-        }
+    const result = await response.json();
 
-        h1 {
-            text-align: center;
-            color: #60a5fa;
-            margin-bottom: 10px;
-        }
+    document.getElementById("original").innerText = result.original;
+    document.getElementById("cleaned").innerText = result.cleaned;
+    document.getElementById("prediction").innerText = result.prediction;
 
-        .subtitle {
-            text-align: center;
-            color: #9ca3af;
-            margin-bottom: 30px;
-        }
+    // Module 3
+    document.getElementById("riskScore").innerText = result.risk_score;
+    document.getElementById("riskLevel").innerText = result.risk_level;
 
-        .card {
-            background: #172033;
-            padding: 22px;
-            margin-bottom: 20px;
-            border-radius: 12px;
-            border: 1px solid #263449;
-        }
+    // Module 4
+    document.getElementById("finalStatus").innerText = result.final_status;
+}
+</script>
 
-        h2 {
-            color: #60a5fa;
-            margin-top: 0;
-        }
-
-        textarea {
-            width: 100%;
-            min-height: 150px;
-            padding: 14px;
-            border-radius: 8px;
-            border: 1px solid #475569;
-            background: #0f172a;
-            color: white;
-            font-size: 15px;
-            resize: vertical;
-        }
-
-        button {
-            width: 100%;
-            margin-top: 15px;
-            padding: 14px;
-            border: none;
-            border-radius: 8px;
-            background: #2563eb;
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #1d4ed8;
-        }
-
-        .output {
-            background: #0f172a;
-            padding: 14px;
-            border-radius: 8px;
-            margin-top: 10px;
-            overflow-wrap: anywhere;
-            white-space: pre-wrap;
-        }
-
-        .status {
-            font-weight: bold;
-        }
-
-        .high-risk {
-            color: #f87171;
-        }
-
-        .medium-risk {
-            color: #facc15;
-        }
-
-        .low-risk {
-            color: #4ade80;
-        }
-
-        .score-bar {
-            width: 100%;
-            height: 14px;
-            background: #334155;
-            border-radius: 10px;
-            overflow: hidden;
-            margin-top: 12px;
-        }
-
-        .score-fill {
-            height: 100%;
-            background: #ef4444;
-        }
-
-        .final-status {
-            text-align: center;
-            font-size: 22px;
-            font-weight: bold;
-            padding: 18px;
-            border-radius: 8px;
-            background: #0f172a;
-            overflow-wrap: anywhere;
-        }
-
-        footer {
-            text-align: center;
-            color: #64748b;
-            margin-top: 30px;
-            font-size: 13px;
-        }
-    </style>
-</head>
-
-<body>
-<div class="container">
-
-    <h1>Phishing Email Detection System</h1>
-    <p class="subtitle">
-        Machine Learning Based Email Security Analysis
-    </p>
-
-    <div class="card">
-        <h2>📩 Enter Email</h2>
-
-        <form method="POST">
-            <textarea name="email"
-                placeholder="Paste your email content here..."
-                required>{{ email or '' }}</textarea>
-
-            <button type="submit">Analyze Email</button>
-        </form>
-    </div>
-
-    {% if result %}
-
-    <div class="card">
-        <h2>1. Preprocessing Module</h2>
-
-        <p><strong>Original Email:</strong></p>
-        <div class="output">{{ email }}</div>
-
-        <p><strong>Cleaned Email:</strong></p>
-        <div class="output">{{ cleaned_email }}</div>
-    </div>
-
-    <div class="card">
-        <h2>2. Machine Learning Module</h2>
-
-        <p><strong>Model Prediction:</strong></p>
-        <div class="output">
-            {{ result }}
-        </div>
-    </div>
-
-    <div class="card">
-        <h2>3. Risk Assessment Module</h2>
-
-        <p><strong>Risk Score:</strong> {{ score }} / 100</p>
-
-        <div class="score-bar">
-            <div class="score-fill"
-                 style="width: {{ score }}%;">
-            </div>
-        </div>
-
-        <p><strong>Risk Level:</strong>
-            <span class="status
-                {% if level == 'HIGH RISK' %}high-risk
-                {% elif level == 'LOW RISK' %}low-risk
-                {% else %}medium-risk{% endif %}">
-                {{ level }}
-            </span>
-        </p>
-    </div>
-
-    <div class="card">
-        <h2>4. Final Security Status</h2>
-
-        <div class="final-status">
-            {{ final_status }}
-        </div>
-    </div>
-
-    {% endif %}
-
-    <footer>
-        Phishing Email Detection System | Python Flask & Machine Learning
-    </footer>
-
-</div>
 </body>
 </html>
