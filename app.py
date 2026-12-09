@@ -1,3 +1,4 @@
+if __name__ == "__main__":
 
 
 import os
@@ -31,20 +32,20 @@ def home():
                 error="Please enter email content."
             )
 
-        # MODULE 1
+        # MODULE 1: PREPROCESSING
         cleaned_email = clean_email(email)
 
-        # MODULE 2
+        # MODULE 2: MACHINE LEARNING
         prediction = model.predict([cleaned_email])[0]
 
-        # MODULE 3
+        # MODULE 3: RISK ASSESSMENT
         risk = assess_risk(email)
 
         score = risk["risk_score"]
         level = risk["risk_level"]
         reasons = risk["reasons"]
 
-        # MODULE 4
+        # MODULE 4: FINAL SECURITY STATUS
         if prediction == "Phishing":
             final_status = "WARNING: Potential Phishing Email"
 
@@ -57,7 +58,7 @@ def home():
         else:
             final_status = "Email Appears Legitimate"
 
-        # DISPLAY RESULTS
+        # DISPLAY ALL RESULTS
         return render_template(
             "index.html",
             email=email,
@@ -73,6 +74,7 @@ def home():
 
 
 if __name__ == "__main__":
+    app.run(debug=False)
     app.run(debug=False)
 if __name__ == "__main__":
     app.run(debug=False)
